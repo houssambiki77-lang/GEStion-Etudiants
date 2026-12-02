@@ -12,7 +12,7 @@ function FormulaireEtudiant({ ajouterEtudiant }) {
     setSucces("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (
@@ -32,13 +32,19 @@ function FormulaireEtudiant({ ajouterEtudiant }) {
       return;
     }
 
-    ajouterEtudiant({
-      nom: formulaire.nom.trim(),
-      prenom: formulaire.prenom.trim(),
-      age: Number(formulaire.age),
-      filiere: formulaire.filiere,
-      email: formulaire.email.trim(),
-    });
+    try {
+      await ajouterEtudiant({
+        nom: formulaire.nom.trim(),
+        prenom: formulaire.prenom.trim(),
+        age: Number(formulaire.age),
+        filiere: formulaire.filiere,
+        email: formulaire.email.trim(),
+      });
+    } catch (err) {
+      setErreur(err.message);
+      setSucces("");
+      return;
+    }
 
     setFormulaire(vide);
     setErreur("");

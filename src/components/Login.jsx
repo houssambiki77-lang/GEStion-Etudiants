@@ -8,11 +8,12 @@ function Login() {
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const ok = login(email, motDePasse);
-    if (!ok) {
-      setErreur("Email ou mot de passe incorrect");
+    try {
+      await login(email, motDePasse);
+    } catch (err) {
+      setErreur(err.message);
     }
   };
 

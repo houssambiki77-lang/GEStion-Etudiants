@@ -1,22 +1,41 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "./context/AuthContext";
-import { etudiantsInitiaux } from "./data/etudiants";
+import { api } from "./api";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 
 function App() {
-  const { utilisateur } = useContext(AuthContext);
-  const [etudiants, setEtudiants] = useState(etudiantsInitiaux);
+  const { utilisateur, chargement } = useContext(AuthContext);
+  const [etudiants, setEtudiants] = useState([]);
+  const connecte = utilisateur !== null;
 
-  const ajouterEtudiant = (etudiant) => {
-    const nouvelId = etudiants.reduce((max, e) => Math.max(max, e.id), 0) + 1;
-    const nouvelEtudiant = { ...etudiant, id: nouvelId };
-    setEtudiants([...etudiants, nouvelEtudiant]);
+  // Charge les étudiants depuis MongoDB dès que l'utilisateur est connecté
+  useEffect(() => {
+    if (!connecte) {
+      setEtudiants([]);
+      return;
+    }
+    api
+      .listerEtudiants()
+      .then(setEtudiants)
+      .catch((err) => alert(err.message));
+  }, [connecte]);
+
+  const ajouterEtudiant = async (etudiant) => {
+    const cree = await api.ajouterEtudiant(etudiant);
+    setEtudiants((liste) => [...liste, cree]);
   };
 
-  const supprimerEtudiant = (id) => {
-    setEtudiants(etudiants.filter((e) => e.id !== id));
+  const supprimerEtudiant = async (id) => {
+    try {
+      await api.supprimerEtudiant(id);
+      setEtudiants((liste) => liste.filter((e) => e.id !== id));
+    } catch (err) {
+      alert(err.message);
+    }
   };
+
+  if (chargement) return null;
 
   if (utilisateur === null) {
     return <Login />;
