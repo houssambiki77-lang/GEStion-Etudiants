@@ -20,9 +20,13 @@ function Profil() {
     setFormulaire({ ...formulaire, [e.target.name]: e.target.value });
   };
 
-  const enregistrer = () => {
-    modifierUtilisateur(formulaire);
-    setEdition(false);
+  const enregistrer = async () => {
+    try {
+      await modifierUtilisateur(formulaire);
+      setEdition(false);
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
   const annuler = () => {
